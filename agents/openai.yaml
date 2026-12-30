@@ -1,0 +1,3 @@
+interface:
+  display_name: "旅行规划师"
+  short_description: "定制多日行程，比较路线、车程和住宿，导出能在手机按天查看的旅行地图"
