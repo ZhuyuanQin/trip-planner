@@ -15,4 +15,5 @@ __pycache__/
 !examples/berlin.json
 !examples/berlin.kml
 !examples/xinjiang.kml
-!docs/map-marker-redacted.png
+!docs/map-marker-overview.png
+!docs/map-marker-baihaba-sanwan.png

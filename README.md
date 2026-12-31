@@ -63,18 +63,17 @@ git clone https://github.com/ZhuyuanQin/trip-planner.git "${CODEX_HOME:-$HOME/.c
 | 加游沙漠，换了过夜城市 | 当天的新增路程、原住宿、次日出发点和第一段车程 |
 | 确认走了独库公路北段 | 恢复那拉提经乔尔玛、独山子到奎屯的路线，移除原先的绕行线 |
 
-[下载新疆自驾示例](https://raw.githubusercontent.com/ZhuyuanQin/trip-planner/main/examples/xinjiang.kml) · 只保留两段公共路线，已移除实际日期和住宿点。沙漠支线按[精河县政府的介绍](https://www.xjjh.gov.cn/xjjh/c127293/202304/4a01a93383774577a95c5c6725f8e5f9.shtml)单程约 21 公里，缺少可靠轨迹的路段只标点。
+### 在 Map Marker 里看路线
 
-<details>
-<summary>查看 Map Marker 分日配色示例图（住宿已打码）</summary>
+下面两张图截自 Map Marker 网页版。左图按天分色，右图放大了白哈巴和喀纳斯三湾。点击图片可查看原图。
 
-<p align="center">
-  <img src="docs/map-marker-redacted.png" width="300" alt="Map Marker 深色地图上的多日路线，不同颜色区分日期，住宿信息已遮挡">
-</p>
+| 新疆环线全程 | 白哈巴与喀纳斯三湾 |
+| :---: | :---: |
+| [![新疆环线分日路线，途经赛里木湖、独库公路、乌尔禾和禾木](docs/map-marker-overview.png)](docs/map-marker-overview.png) | [![白哈巴和喀纳斯三湾，沿出景区方向依次为神仙湾、月亮湾、卧龙湾](docs/map-marker-baihaba-sanwan.png)](docs/map-marker-baihaba-sanwan.png) |
 
-这张图由早期行程截图经 AI 打码并局部重绘，仅展示分色效果，与下载的路线片段范围不同。图标和菜单名称可能因版本而异，详见 [Map Marker 官方帮助](https://www.mapmarker.app/help/)。
+截图前已移除住宿标记、名称和附近的路线，部分路段因此留空。路线按路网估算。底图 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)。
 
-</details>
+[下载新疆自驾示例](https://raw.githubusercontent.com/ZhuyuanQin/trip-planner/main/examples/xinjiang.kml)。公开 KML 仅保留独山子大峡谷经木特塔尔沙漠到精河、那拉提经独库公路北段到奎屯这两段路线，已移除实际日期和住宿点。沙漠支线按[精河县政府的介绍](https://www.xjjh.gov.cn/xjjh/c127293/202304/4a01a93383774577a95c5c6725f8e5f9.shtml)单程约 21 公里，缺少可靠轨迹的路段只标点。
 
 <details>
 <summary>进阶用法 · 在本地生成和测试地图</summary>
