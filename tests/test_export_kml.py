@@ -134,10 +134,7 @@ class ItineraryTests(unittest.TestCase):
         saved = SAMPLE.with_suffix(".kml").read_text(encoding="utf-8")
         self.assertEqual(ET.canonicalize(raw.decode()), ET.canonicalize(saved.strip()))
 
-    def test_downloadable_example(self):
-        folders = ET.parse(SAMPLE.with_suffix(".kml")).findall(".//{*}Folder")
-        self.assertEqual(len(folders), 2)
-
+    def check_roads(self, folders):
         def position(value):
             return list(map(float, value.split(",")[:2]))
 
@@ -152,6 +149,26 @@ class ItineraryTests(unittest.TestCase):
                 self.assertGreater(len(line), 2)
                 self.assertLess(gap(a, position(line[0])), 0.1)
                 self.assertLess(gap(b, position(line[-1])), 0.1)
+
+    def test_downloadable_example(self):
+        folders = ET.parse(SAMPLE.with_suffix(".kml")).findall(".//{*}Folder")
+        self.assertEqual(len(folders), 2)
+        self.check_roads(folders)
+
+    def test_loop_map_matches_readme_and_returns_to_start(self):
+        folders = ET.parse(SAMPLE.with_name("loop.kml")).findall(".//{*}Folder")
+        self.assertEqual(
+            [f.findtext(tag("name")) for f in folders],
+            [f"7月{day}日" for day in range(1, 7)],
+        )
+        self.check_roads(folders)
+        for today, tomorrow in zip(folders, folders[1:] + folders[:1]):
+            end = today.findall(".//{*}Point/{*}coordinates")[-1].text
+            self.assertEqual(end, tomorrow.findtext(".//{*}Point/{*}coordinates"))
+        start = folders[1].find(tag("Placemark"))
+        self.assertEqual(start.findtext(tag("name")), "00 出发 精河")
+        self.assertIn("320.2公里 / 4小时", start.findtext(tag("description")))
+        self.assertEqual(len(folders[1].findall(".//{*}LineString")), 3)
 
 
 if __name__ == "__main__":

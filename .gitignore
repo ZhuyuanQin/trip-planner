@@ -16,3 +16,6 @@ __pycache__/
 !examples/berlin.kml
 !docs/map-marker-overview.png
 !docs/map-marker-baihaba-sanwan.png
+!examples/loop.kml
+!docs/loop-overview.png
+!docs/loop-day.png
