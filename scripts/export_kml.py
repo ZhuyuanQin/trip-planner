@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a dated KML itinerary from a local JSON plan. Network use is opt-in."""
+"""从 JSON 行程生成按日期分组的 KML 地图。默认离线运行，并保留已有文件。"""
 
 import argparse
 import colorsys
@@ -209,12 +209,16 @@ def leg_between(a, b, router, warnings):
     if "path" not in leg or "min" not in leg or "km" not in leg:
         warnings.append(
             f"{pair} 缺少 "
-            + "、".join(k for k in ("path", "km", "min") if k not in leg)
+            + "、".join(
+                label
+                for k, label in (("path", "路线"), ("km", "里程"), ("min", "用时"))
+                if k not in leg
+            )
         )
     detail = [MODES[mode], pair, distance(leg.get("km")), duration(leg.get("min"))]
     if "path" not in leg:
-        detail.append("无轨迹")
-    if leg.get("source"):
+        detail.append("仅标地点")
+    if leg.get("source") and leg["source"] != "OSRM":
         detail.append(str(leg["source"]))
     leg["text"] = " · ".join(detail)
     return leg
@@ -342,7 +346,7 @@ def build(plan, osrm=None):
     notes = [
         plan.get("note", ""),
         "全程估算 " + summary(legs),
-        "每日点 00 出发查看分段。交通估算不含排队、休息与游览。导航和通行以当日实际情况为准。",
+        "点开每天的「00 出发」查看分段里程和用时。交通时间不含排队、休息和游览。",
     ]
     if any(leg.get("source") == "OSRM" for leg in legs):
         notes.append(OSM)
@@ -358,8 +362,12 @@ def build(plan, osrm=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "input", type=Path, metavar="plan.json", help="按日期整理的行程文件"
+    )
+    parser.add_argument(
+        "output", type=Path, metavar="trip.kml", help="新地图的保存路径"
+    )
     parser.add_argument(
         "--osrm", metavar="BASE_URL", help="向指定 OSRM 服务发送自驾段的端点坐标"
     )
@@ -374,7 +382,7 @@ def main():
         print(*reports, sep="\n")
         for msg in warnings:
             print("请复核", msg, file=sys.stderr)
-        print(args.output)
+        print("地图已保存到", args.output)
     except (
         ValueError,
         KeyError,

@@ -17,6 +17,9 @@ class ItineraryTests(unittest.TestCase):
     def setUp(self):
         self.plan = json.loads(SAMPLE.read_text(encoding="utf-8"))
         self.first, self.second = self.plan["days"]
+        for day in self.plan["days"]:
+            for stop in day["stops"]:
+                stop.pop("via", None)
 
     def test_daily_map_and_lodging(self):
         raw, reports, _ = build(self.plan)
@@ -40,13 +43,13 @@ class ItineraryTests(unittest.TestCase):
         self.assertIn("[已入住]", stay.findtext(tag("name")))
         self.assertEqual(stay.findtext(tag("styleUrl")), "#d1_stay")
         self.assertEqual(stay.findtext(".//{*}Data[@name='住宿状态']/{*}value"), "已住")
-        self.assertIn(
-            "00 出发 北侧住宿片区", following.findtext(".//{*}Placemark/{*}name")
-        )
+        self.assertIn("00 出发 住宿片区", following.findtext(".//{*}Placemark/{*}name"))
 
     def test_changed_hotel_routes_both_days_without_alternative(self):
         hotel = {"name": "新店 & <北区>", "xy": [13.43, 52.51], "stay": "已订"}
-        self.first["alternatives"] = [self.first["stops"][-1]]
+        previous = self.first["stops"][-1]
+        previous["name"] = "旧店南门"
+        self.first["alternatives"] = [previous]
         self.first["stops"][-1] = hotel
 
         def route(a, b):
@@ -62,7 +65,14 @@ class ItineraryTests(unittest.TestCase):
         self.assertEqual(len(b.findall(".//{*}LineString")), 1)
         self.assertIn("12公里 / 30分钟", reports[0])
         self.assertIn(hotel["name"], b.findtext(tag("description")))
-        self.assertNotIn("北侧住宿片区", a.findtext(tag("description")))
+        for day in (a, b):
+            self.assertNotIn(previous["name"], day.findtext(tag("description")))
+        self.assertTrue(
+            any(
+                previous["name"] in p.findtext(tag("name"))
+                for p in a.findall(tag("Placemark"))
+            )
+        )
 
     def test_mixed_transport_and_missing_geometry(self):
         self.first["stops"][1]["via"] = {"mode": "shuttle", "km": 3, "min": 20}
@@ -114,6 +124,15 @@ class ItineraryTests(unittest.TestCase):
                 subprocess.run(command, capture_output=True).returncode, 0
             )
             self.assertEqual(target.stat().st_mtime_ns, before)
+
+    def test_example_works_offline_and_reproduces_download(self):
+        example = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        with patch("urllib.request.urlopen") as fetch:
+            raw, _, warnings = build(example)
+        fetch.assert_not_called()
+        self.assertFalse(warnings)
+        saved = SAMPLE.with_suffix(".kml").read_text(encoding="utf-8")
+        self.assertEqual(ET.canonicalize(raw.decode()), ET.canonicalize(saved.strip()))
 
     def test_downloadable_example(self):
         folders = ET.parse(SAMPLE.with_suffix(".kml")).findall(".//{*}Folder")
